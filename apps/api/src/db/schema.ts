@@ -11,6 +11,7 @@
  */
 import { sql } from 'drizzle-orm';
 import {
+  customType,
   bigserial, boolean, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -77,6 +78,24 @@ export const tenants = pgTable('tenants', {
   city: text('city'),
   status: tenantStatus('status').notNull().default('pending_payment'),
   createdAt: createdAt(),
+});
+
+/** Raw bytes (the logo image). */
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => 'bytea' });
+
+/**
+ * A lab's brand (white label basics). Its own table, not columns on `tenants`, because the lab lookup
+ * reads `tenants` on EVERY request and must stay small; the logo is only read when shown (and then cached).
+ */
+export const labBranding = pgTable('lab_branding', {
+  tenantId: uuid('tenant_id').primaryKey().references(() => tenants.id),
+  accent: text('accent'), // '#0f766e'; null = Labdost default
+  phone: text('phone'), // shown to patients; null = sign-up phone
+  address: text('address'),
+  logo: bytea('logo'),
+  logoMime: text('logo_mime'), // image/png | image/jpeg | image/webp (never SVG: it can carry scripts)
+  logoVersion: integer('logo_version').notNull().default(0), // changes on every upload, so browsers re-download
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const branches = pgTable('branches', {

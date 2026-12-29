@@ -2,6 +2,7 @@ import { MiddlewareConsumer, Module, NestModule, DynamicModule } from '@nestjs/c
 import { APP_GUARD } from '@nestjs/core';
 import { DB, Db } from '../db/client';
 import { AuthController } from './auth.controller';
+import { BrandingController } from './branding.controller';
 import { LabAuthGuard, LabResolver } from './guards';
 import { OrgController } from './org.controller';
 import { SubscriptionController } from './subscription.controller';
@@ -12,7 +13,7 @@ export class LabModule implements NestModule {
   static with(db: Db): DynamicModule {
     return {
       module: LabModule,
-      controllers: [AuthController, OrgController, SubscriptionController],
+      controllers: [AuthController, OrgController, SubscriptionController, BrandingController],
       providers: [{ provide: DB, useValue: db }, LabResolver, { provide: APP_GUARD, useClass: LabAuthGuard }],
     };
   }

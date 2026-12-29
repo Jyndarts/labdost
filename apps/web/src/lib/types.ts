@@ -34,3 +34,4 @@ export type AuditLine = {
   id: number; actorType: string; actorId: string | null; action: string; entity: string | null; reason: string | null;
   data: unknown; at: string;
 };
+export type Branding = { name: string; accent: string | null; phone: string | null; address: string | null; logoVersion: number | null };

@@ -49,7 +49,8 @@ export class LabResolver implements NestMiddleware {
 
   async use(req: LabRequest, _res: Response, next: NextFunction) {
     const slug = config.labFrom() === 'header'
-      ? slugFromHeader(req.headers['x-lab'])
+      // An <img> can't send headers, so ONLY the logo image may name its lab in the address (?lab=demo).
+      ? slugFromHeader(req.headers['x-lab'] ?? (req.method === 'GET' && req.originalUrl.split('?')[0].endsWith('/public/logo') ? (req.query?.lab as string | undefined) : undefined))
       : slugFromHost(req.headers.host, config.baseDomain());
     if (slug) {
       const hit = this.cache.get(slug);

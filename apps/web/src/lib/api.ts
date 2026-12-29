@@ -66,6 +66,8 @@ const MESSAGES: Record<string, string> = {
   INVALID_DAYS: 'Days must be between 1 and 90.',
   INVALID_AMOUNT: 'Enter a whole number above 0.',
   REASON_REQUIRED: 'Write a reason (it goes into the lab’s history log).',
+  LOGO_TOO_BIG: 'That logo is too big. Use an image under 300 KB.',
+  LOGO_NOT_IMAGE: 'Use a PNG, JPG or WebP image (SVG isn’t allowed for safety).',
   UNKNOWN_BRANCH: 'One of the chosen centers no longer exists. Refresh the page.',
   UNKNOWN_ROLE: 'That role no longer exists. Refresh the page.',
 };

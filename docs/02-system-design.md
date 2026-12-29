@@ -198,11 +198,13 @@ Each lab sees **its own brand**, not ours, everywhere its patients look:
 | Where | MVP | Later |
 |---|---|---|
 | Web address | `carelab.labdost.online` (own subdomain) | **Own domain** (`reports.carelab.pk`) via Cloudflare custom hostnames, SSL automatic |
-| Login page, app header | Lab logo, name, accent colour | |
+| Login page, app header | Lab logo, name, accent colour, phone, address (**built 2026-12-29**) | |
 | Invoice, report, sticker | Logo, header/footer images, watermark (print settings) | |
 | Patient report page + QR verify page | Lab logo, name, phone, address | |
 | SMS / WhatsApp / email | Sent in the lab's name; SMS from the lab's SIM | WhatsApp API from the lab's own number |
 | Public lab website | | Editable website (v1) |
+
+**How it's stored (built):** a separate `lab_branding` table (one row per lab, same lab wall as every lab table), not columns on `tenants`, because the lab lookup reads `tenants` on every request. Logos are PNG/JPG/WebP only (SVG refused, since it can carry scripts), checked by their real first bytes, shrunk in the browser to 512 px, max 300 KB, and served with a version number so browsers cache each one for a year. They live in the database for now; they move to Cloudflare R2 when reports produce PDFs.
 
 A small **"Powered by Labdost"** line stays on the patient page and footer. It's free marketing, the same as PMS does. *(Optional later: remove it on higher plans as a paid extra.)*
 

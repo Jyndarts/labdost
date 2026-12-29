@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { FlaskConical } from 'lucide-react';
 import { api, messageOf } from '@/lib/api';
-import { useLab } from '@/lib/lab';
+import { useBranding, useLab, useLogoUrl } from '@/lib/lab';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -14,6 +14,8 @@ export function LoginPage() {
   const { slug } = useLab();
   const qc = useQueryClient();
   const lab = useQuery({ queryKey: ['public-lab', slug], queryFn: () => api<{ name: string }>('/public/lab'), retry: false });
+  const brand = useBranding().data;
+  const logo = useLogoUrl(brand?.logoVersion);
   const [step, setStep] = useState<'password' | 'code'>('password');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -47,9 +49,13 @@ export function LoginPage() {
     <div className="flex min-h-[85vh] items-center justify-center px-4">
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-2 flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <FlaskConical className="size-6" />
-          </div>
+          {logo ? (
+            <img src={logo} alt={`${brand?.name ?? ''} logo`} className="mx-auto mb-2 h-14 max-w-56 object-contain" />
+          ) : (
+            <div className="mx-auto mb-2 flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <FlaskConical className="size-6" />
+            </div>
+          )}
           <CardTitle className="text-lg">{lab.data?.name ?? ' '}</CardTitle>
           <CardDescription>{step === 'password' ? 'Staff login' : 'Enter the 6-digit code from your authenticator app'}</CardDescription>
         </CardHeader>
@@ -76,7 +82,8 @@ export function LoginPage() {
             {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
             <Button type="submit" disabled={busy}>{busy ? 'Please wait…' : step === 'password' ? 'Log in' : 'Verify'}</Button>
           </form>
-          <p className="mt-6 text-center text-xs text-muted-foreground">Powered by Labdost</p>
+          {(brand?.phone || brand?.address) && <p className="mt-6 text-center text-xs text-muted-foreground">{[brand.phone, brand.address].filter(Boolean).join(' · ')}</p>}
+          <p className="mt-2 text-center text-[11px] text-muted-foreground/70">Powered by Labdost</p>
         </CardContent>
       </Card>
     </div>

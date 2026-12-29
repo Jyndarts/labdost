@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import type { ReactNode } from 'react';
-import { can, useLab, useMe } from '@/lib/lab';
+import { can, useBranding, useLab, useMe } from '@/lib/lab';
+import { useAccent } from '@/lib/brand';
+import { BrandingPage } from './branding';
 import { Page, Empty } from '@/components/page';
 import { LoginPage } from './login';
 import { Shell } from './shell';
@@ -24,6 +26,7 @@ function Need({ perm, children }: { perm: string; children: ReactNode }) {
 export function LabRoutes() {
   const { base } = useLab();
   const me = useMe();
+  useAccent(useBranding().data?.accent); // the lab's colour everywhere inside the lab, login page included
   if (me.isLoading) return null;
   const loggedIn = !!me.data;
 
@@ -38,6 +41,7 @@ export function LabRoutes() {
         <Route path="subscription" element={<Need perm="subscription.manage"><SubscriptionPage /></Need>} />
         <Route path="history" element={<Need perm="audit.view"><HistoryPage /></Need>} />
         <Route path="security" element={<SecurityPage />} />
+        <Route path="branding" element={<Need perm="settings.manage"><BrandingPage /></Need>} />
         <Route path="invoices" element={<ComingSoon title="Invoices" slice="Slice 2 (Reception)" />} />
         <Route path="patients" element={<ComingSoon title="Patients" slice="Slice 2 (Reception)" />} />
         <Route path="reports" element={<ComingSoon title="Reports" slice="Slice 5 (Money)" />} />

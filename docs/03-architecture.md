@@ -240,6 +240,8 @@ flowchart LR
 - **Superadmin screens:** a separate build of the same web project (`admin.html` → `dist-admin/`), served only by the admin server on 127.0.0.1:3001. The public lab bundle contains no admin code (checked). Payments inbox, labs (free months / invoice adjust / extend, each with a reason in the lab's history log), plan builder with private plans locked to labs.
 - **Log out reloads the page**, so no lab or patient data stays in the browser's memory on a shared reception PC.
 
+- **Lab branding (white label basics):** owner page *Administration → Lab branding* (permission `settings.manage`) for logo, accent colour, phone and address, with a live preview. The colour overrides the theme's `--primary`, so every button follows; the text colour on buttons is picked automatically for contrast. In demo mode only the logo address may name its lab (`?lab=`), because an `<img>` can't send the `X-Lab` header.
+
 ### 6.4 Operations
 - **Environments:** dev → staging (with fake data only) → production. **Real patient data is never copied out of production.**
 - **CI/CD (GitHub Actions):** tests + the cross-tenant isolation suite + a database migration check on every merge; zero-downtime rolling deploys.

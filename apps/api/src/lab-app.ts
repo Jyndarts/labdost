@@ -10,6 +10,7 @@ import { LabModule } from './lab/lab.module';
 
 export async function createLabApp(db: Db, opts: { webDist?: string } = {}) {
   const app = await NestFactory.create<NestExpressApplication>(LabModule.with(db), { logger: ['error', 'warn'] });
+  app.useBodyParser('json', { limit: '600kb' }); // room for a logo (max 300 KB, sent as base64 text)
   app.use(cookieParser());
   app.disable('x-powered-by');
   app.setGlobalPrefix('api'); // all server endpoints live under /api; everything else is the web app

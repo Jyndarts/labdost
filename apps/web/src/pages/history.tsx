@@ -16,6 +16,8 @@ const ACTIONS: Record<string, string> = {
   'subscription.extended': 'Plan end date extended', 'quota.topup': 'Top-up invoices added',
   'quota.grant': 'Free invoices added by Labdost', 'quota.restore': 'Invoices restored by Labdost',
   'quota.correction': 'Invoice count corrected by Labdost', 'quota.expired': 'Unused invoices expired (plan ended)',
+  'branding.updated': 'Changed lab colour or contact details', 'branding.logo_changed': 'Uploaded a new logo',
+  'branding.logo_removed': 'Removed the logo',
   'plan.access_granted': 'Private plan offered by Labdost', 'plan.access_revoked': 'Private plan withdrawn',
 };
 

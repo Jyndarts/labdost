@@ -24,7 +24,7 @@ export type World = {
 export async function setup(): Promise<World> {
   const ownerPool = new Pool({ connectionString: urls.owner });
   // Wipe all data (as the table owner) so every test file starts clean.
-  await ownerPool.query(`TRUNCATE platform_sessions, platform_admins, plan_access, payment_receipts, quota_ledger,
+  await ownerPool.query(`TRUNCATE lab_branding, platform_sessions, platform_admins, plan_access, payment_receipts, quota_ledger,
     quota_accounts, subscriptions, audit_log, sessions, user_branches, users, roles, branches, plans, tenants CASCADE`);
   const { db: appDb, pool: appPool } = createDb(urls.app);
   const { db: adminDb, pool: adminPool } = createDb(urls.admin);
@@ -63,6 +63,8 @@ export function labReq(w: World, slug: string, cookie?: string) {
     get: (p: string) => wrap(agent.get('/api' + p)),
     post: (p: string) => wrap(agent.post('/api' + p)),
     patch: (p: string) => wrap(agent.patch('/api' + p)),
+    put: (p: string) => wrap(agent.put('/api' + p)),
+    delete: (p: string) => wrap(agent.delete('/api' + p)),
   };
 }
 

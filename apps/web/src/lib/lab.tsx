@@ -6,7 +6,7 @@
 import { createContext, useContext } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api, ApiError } from './api';
-import type { Me, PublicConfig } from './types';
+import type { Branding, Me, PublicConfig } from './types';
 
 export type LabCtx = { slug: string; base: string; demoMode: boolean };
 export const LabContext = createContext<LabCtx | null>(null);
@@ -44,4 +44,17 @@ export function useMe() {
 /** The screen still checks, but the SERVER decides: hiding a button is convenience, not security. */
 export function can(me: Me | null | undefined, perm: string) {
   return !!me && (me.user.isOwner || me.permissions.includes(perm));
+}
+
+/** The lab's brand (public: the login page needs it). */
+export function useBranding() {
+  const { slug } = useLab();
+  return useQuery({ queryKey: ['branding', slug], queryFn: () => api<Branding>('/public/branding'), staleTime: 60_000 });
+}
+
+/** Logo address. In demo mode an <img> can't send the X-Lab header, so the lab goes in the address. */
+export function useLogoUrl(version: number | null | undefined) {
+  const { slug, base } = useLab();
+  if (version == null) return null;
+  return `/api/public/logo?v=${version}${base ? `&lab=${encodeURIComponent(slug)}` : ''}`;
 }

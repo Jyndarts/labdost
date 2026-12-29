@@ -15,6 +15,20 @@
       "when": 1797884320588,
       "tag": "0001_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798550935250,
+      "tag": "0002_branding",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798550938418,
+      "tag": "0003_branding_rls",
+      "breakpoints": true
     }
   ]
 }
