@@ -73,6 +73,14 @@ export class AdminAuthController {
   }
 
   @Get('me') me(@Req('admin') admin: { id: string; email: string }) { return admin; }
+
+  @Post('logout') @HttpCode(200)
+  async logout(@Req() req: AdminReq, @Res({ passthrough: true }) res: Response) {
+    const token = req.cookies?.[COOKIE];
+    if (token) await this.db.update(platformSessions).set({ revokedAt: new Date() }).where(eq(platformSessions.tokenHash, hashToken(token)));
+    res.clearCookie(COOKIE, { path: '/' });
+    return { ok: true };
+  }
 }
 
 // ---------------------------------------------------------------- plans
@@ -105,6 +113,12 @@ export class AdminPlansController {
     const [p] = await this.db.update(plans).set({ ...b, updatedAt: new Date() }).where(eq(plans.id, id)).returning();
     if (!p) throw new NotFoundException();
     return p;
+  }
+
+  /** Labs that can see this (private) plan. */
+  @Get(':id/access') access(@Param('id', ParseUUIDPipe) id: string) {
+    return this.db.select({ tenantId: tenants.id, name: tenants.name, slug: tenants.slug })
+      .from(planAccess).innerJoin(tenants, eq(tenants.id, planAccess.tenantId)).where(eq(planAccess.planId, id)).orderBy(tenants.name);
   }
 
   /** Lock a private plan to a lab. */
@@ -155,7 +169,15 @@ export class AdminLabsController {
   }
 
   @Get('receipts') receipts(@Query('status') status: 'submitted' | 'verified' | 'rejected' = 'submitted') {
-    return this.db.select().from(paymentReceipts).where(eq(paymentReceipts.status, status)).orderBy(paymentReceipts.createdAt);
+    return this.db.select({
+      id: paymentReceipts.id, tenantId: paymentReceipts.tenantId, kind: paymentReceipts.kind, months: paymentReceipts.months,
+      packs: paymentReceipts.packs, amountPaisa: paymentReceipts.amountPaisa, method: paymentReceipts.method,
+      reference: paymentReceipts.reference, status: paymentReceipts.status, note: paymentReceipts.note,
+      createdAt: paymentReceipts.createdAt, labName: tenants.name, labSlug: tenants.slug, planName: plans.name,
+    }).from(paymentReceipts)
+      .innerJoin(tenants, eq(tenants.id, paymentReceipts.tenantId))
+      .leftJoin(plans, eq(plans.id, paymentReceipts.planId))
+      .where(eq(paymentReceipts.status, status)).orderBy(desc(paymentReceipts.createdAt)).limit(200);
   }
 
   /** "Yes, the money arrived": activates the plan or top-up. */

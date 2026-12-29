@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:admin": "tsc -b && vite build --mode admin",
+    "dev:admin": "vite --mode admin"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",

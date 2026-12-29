@@ -1,0 +1,4 @@
+# Keep Linux line endings in the repo and working copy (Render and Docker run Linux).
+* text=auto eol=lf
+*.png binary
+*.woff2 binary

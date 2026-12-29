@@ -16,7 +16,7 @@ beforeAll(async () => {
   A = await signupLab(w, 'laba');
   B = await signupLab(w, 'labb');
   for (const lab of [A, B]) {
-    await adminReq(w).post(`/admin/tenants/${lab.tenantId}/complimentary`).send({ planId: plan.id, months: 1, reason: 'test setup' }).expect(200);
+    await adminReq(w).post(`/api/admin/tenants/${lab.tenantId}/complimentary`).send({ planId: plan.id, months: 1, reason: 'test setup' }).expect(200);
   }
 });
 afterAll(() => teardown(w));

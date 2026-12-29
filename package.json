@@ -1,11 +1,15 @@
 {
   "name": "labdost",
   "private": true,
-  "workspaces": ["apps/*"],
+  "workspaces": [
+    "apps/*"
+  ],
   "scripts": {
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
     "migrate": "npm run migrate -w apps/api",
-    "test": "npm test -w apps/api"
+    "test": "npm test -w apps/api",
+    "admin": "npm run build:admin -w apps/web && npm run dev:admin -w apps/api",
+    "db:local": "npm run db:local -w apps/api"
   }
 }

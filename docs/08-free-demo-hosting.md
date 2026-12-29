@@ -72,8 +72,8 @@ After this, every push to `main` redeploys by itself. If a change adds a databas
 | Task | How |
 |---|---|
 | Demo to a prospect | Open the site **a minute before**. The free server sleeps after 15 minutes and takes about a minute to wake. |
-| Prospect's own trial lab | They sign up at `/signup`. You give them a complimentary month in the superadmin (amount 0, method *complimentary*, so revenue reports stay true). |
-| Superadmin | On your PC: `$env:ADMIN_DATABASE_URL="..."; npm run dev:admin -w apps/api`, then open `http://127.0.0.1:3001`. It never runs on the internet. *(The screens are the next build step. Today it's endpoints only.)* |
+| Prospect's own trial lab | They sign up at `/signup`. In the superadmin, open **Labs → their lab → Give free months**. It is recorded as Rs 0, so revenue reports stay true. |
+| Superadmin | On your PC: `$env:ADMIN_DATABASE_URL="<labdost_admin address>"; npm run admin`, then open **http://127.0.0.1:3001**. Log in with your password + the 6-digit code. Pages: **Payments** (verify/reject receipts), **Labs** (free months, add/subtract invoices, extend the end date), **Plans** (plan builder; private plans locked to chosen labs). It never runs on the internet. |
 | Reset the demo lab | Not built yet. For now, give prospects their own trial lab rather than sharing one demo password widely. |
 
 ## Free-tier limits (checked 2026-12-22, may change)

@@ -1,5 +1,4 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
-import { useQueryClient } from '@tanstack/react-query';
 import {
   Building2, ChevronDown, FileText, FlaskConical, LayoutDashboard, LogOut, Moon, ShieldCheck, Sun, UserRound, Users,
   BarChart3, Settings2,
@@ -19,7 +18,6 @@ import { SubscriptionNotice } from '@/components/subscription-notice';
 export function Shell() {
   const { base } = useLab();
   const me = useMe().data!;
-  const qc = useQueryClient();
   const [dark, setDark] = useState(document.documentElement.classList.contains('dark'));
 
   function toggleTheme() {
@@ -30,8 +28,8 @@ export function Shell() {
   }
   async function logout() {
     await api('/auth/logout', { method: 'POST' }).catch(() => {});
-    qc.clear();
-    await qc.invalidateQueries({ queryKey: ['me'] });
+    // Full reload: wipes every bit of patient/lab data held in memory (reception PCs are shared).
+    window.location.assign(`${base}/login`);
   }
 
   const nav = [

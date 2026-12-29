@@ -16,7 +16,7 @@ beforeAll(async () => {
 afterAll(() => teardown(w));
 
 const balanceOf = async (tenantId: string) =>
-  (await adminReq(w).get(`/admin/tenants/${tenantId}`).expect(200)).body as {
+  (await adminReq(w).get(`/api/admin/tenants/${tenantId}`).expect(200)).body as {
     balance: number; lab: { status: string }; terms: { status: string; startsAt: string; endsAt: string; plan: { name: string } }[];
     ledger: { kind: string; delta: number; balanceAfter: number }[];
   };
@@ -41,19 +41,19 @@ describe('lab pays → superadmin verifies → pool fills', () => {
     const r = await labReq(w, 'payer', L.cookie).post('/subscription/receipts')
       .send({ kind: 'subscription', planId: starter.id, months: 4, method: 'jazzcash', reference: 'TX123' }).expect(201);
     expect(r.body.amountPaisa).toBe(600000);
-    await adminReq(w).post(`/admin/receipts/${r.body.id}/verify`).expect(200);
+    await adminReq(w).post(`/api/admin/receipts/${r.body.id}/verify`).expect(200);
     const s = await balanceOf(L.tenantId);
     expect(s.lab.status).toBe('active');
     expect(s.balance).toBe(1400);
-    await adminReq(w).post(`/admin/receipts/${r.body.id}/verify`).expect(400); // can't be counted twice
+    await adminReq(w).post(`/api/admin/receipts/${r.body.id}/verify`).expect(400); // can't be counted twice
   });
 });
 
 describe('carry-over, upgrade, expiry', () => {
   it('renewing before the end: new term starts when the old one ends, invoices carry over', async () => {
     const L = await signupLab(w, 'renewer');
-    await adminReq(w).post(`/admin/tenants/${L.tenantId}/complimentary`).send({ planId: starter.id, months: 1, reason: 'first month' }).expect(200);
-    await adminReq(w).post(`/admin/tenants/${L.tenantId}/complimentary`).send({ planId: starter.id, months: 1, reason: 'renewal' }).expect(200);
+    await adminReq(w).post(`/api/admin/tenants/${L.tenantId}/complimentary`).send({ planId: starter.id, months: 1, reason: 'first month' }).expect(200);
+    await adminReq(w).post(`/api/admin/tenants/${L.tenantId}/complimentary`).send({ planId: starter.id, months: 1, reason: 'renewal' }).expect(200);
     const s = await balanceOf(L.tenantId);
     expect(s.balance).toBe(700);
     const [newer, older] = s.terms;
@@ -62,9 +62,9 @@ describe('carry-over, upgrade, expiry', () => {
 
   it('upgrading: new plan starts now, old term closes, leftovers come along', async () => {
     const L = await signupLab(w, 'upgrader');
-    await adminReq(w).post(`/admin/tenants/${L.tenantId}/complimentary`).send({ planId: starter.id, months: 6, reason: 'start' }).expect(200);
-    await adminReq(w).post(`/admin/tenants/${L.tenantId}/adjust`).send({ kind: 'correction', amount: 1900, reason: 'simulate usage' }).expect(200);
-    const res = await adminReq(w).post(`/admin/tenants/${L.tenantId}/complimentary`).send({ planId: gold.id, months: 6, reason: 'upgrade' }).expect(200);
+    await adminReq(w).post(`/api/admin/tenants/${L.tenantId}/complimentary`).send({ planId: starter.id, months: 6, reason: 'start' }).expect(200);
+    await adminReq(w).post(`/api/admin/tenants/${L.tenantId}/adjust`).send({ kind: 'correction', amount: 1900, reason: 'simulate usage' }).expect(200);
+    const res = await adminReq(w).post(`/api/admin/tenants/${L.tenantId}/complimentary`).send({ planId: gold.id, months: 6, reason: 'upgrade' }).expect(200);
     expect(res.body.change).toBe('upgrade');
     const s = await balanceOf(L.tenantId);
     expect(s.balance).toBe(200 + 6000);
@@ -73,9 +73,9 @@ describe('carry-over, upgrade, expiry', () => {
 
   it('term ends without renewal: leftovers expire, with a ledger line', async () => {
     const L = await signupLab(w, 'lapser');
-    await adminReq(w).post(`/admin/tenants/${L.tenantId}/complimentary`).send({ planId: starter.id, months: 1, reason: 'start' }).expect(200);
+    await adminReq(w).post(`/api/admin/tenants/${L.tenantId}/complimentary`).send({ planId: starter.id, months: 1, reason: 'start' }).expect(200);
     await w.ownerPool.query(`update quota_accounts set expires_at = now() - interval '1 day' where tenant_id = $1`, [L.tenantId]);
-    await adminReq(w).post('/admin/jobs/expire').expect(200);
+    await adminReq(w).post('/api/admin/jobs/expire').expect(200);
     const s = await balanceOf(L.tenantId);
     expect(s.balance).toBe(0);
     expect(s.lab.status).toBe('expired');
@@ -84,16 +84,16 @@ describe('carry-over, upgrade, expiry', () => {
 
   it('adjustments need a reason', async () => {
     const L = await signupLab(w, 'noreason');
-    await adminReq(w).post(`/admin/tenants/${L.tenantId}/adjust`).send({ kind: 'grant', amount: 10, reason: '' }).expect(400);
+    await adminReq(w).post(`/api/admin/tenants/${L.tenantId}/adjust`).send({ kind: 'grant', amount: 10, reason: '' }).expect(400);
   });
 });
 
 describe('using invoices (the last one can only be used once)', () => {
   it('two receptionists racing for the last invoice: exactly one wins', async () => {
     const L = await signupLab(w, 'racer');
-    await adminReq(w).post(`/admin/tenants/${L.tenantId}/complimentary`).send({ planId: starter.id, months: 1, reason: 'start' }).expect(200);
+    await adminReq(w).post(`/api/admin/tenants/${L.tenantId}/complimentary`).send({ planId: starter.id, months: 1, reason: 'start' }).expect(200);
     // 350 in the pool, 5% grace = 18 → the floor is -18. Leave exactly one usable unit.
-    await adminReq(w).post(`/admin/tenants/${L.tenantId}/adjust`).send({ kind: 'correction', amount: 350 + 17, reason: 'test' }).expect(200);
+    await adminReq(w).post(`/api/admin/tenants/${L.tenantId}/adjust`).send({ kind: 'correction', amount: 350 + 17, reason: 'test' }).expect(200);
     const app = new Pool({ connectionString: urls.app, max: 4 });
     const consume = async (ref: string) => {
       const c = await app.connect();
@@ -122,7 +122,7 @@ describe('private plans are locked to chosen labs', () => {
     const plansOf = async (slug: string, cookie: string) =>
       ((await labReq(w, slug, cookie).get('/subscription').expect(200)).body.plans as { name: string }[]).map((p) => p.name);
     expect(await plansOf('vip', L.cookie)).not.toContain('City Hospital custom');
-    await adminReq(w).post(`/admin/plans/${vip.id}/access/${L.tenantId}`).expect(201);
+    await adminReq(w).post(`/api/admin/plans/${vip.id}/access/${L.tenantId}`).expect(201);
     expect(await plansOf('vip', L.cookie)).toContain('City Hospital custom');
     expect(await plansOf('notvip', other.cookie)).not.toContain('City Hospital custom');
     await labReq(w, 'notvip', other.cookie).post('/subscription/receipts')
@@ -137,7 +137,7 @@ describe('logins and permissions', () => {
 
   beforeAll(async () => {
     L = await signupLab(w, 'staffed');
-    await adminReq(w).post(`/admin/tenants/${L.tenantId}/complimentary`).send({ planId: starter.id, months: 1, reason: 'start' }).expect(200);
+    await adminReq(w).post(`/api/admin/tenants/${L.tenantId}/complimentary`).send({ planId: starter.id, months: 1, reason: 'start' }).expect(200);
     const roles = (await labReq(w, 'staffed', L.cookie).get('/roles').expect(200)).body as { id: string; name: string }[];
     receptionistRoleId = roles.find((r) => r.name === 'Receptionist')!.id;
     mainBranchId = (await labReq(w, 'staffed', L.cookie).get('/branches').expect(200)).body[0].id;

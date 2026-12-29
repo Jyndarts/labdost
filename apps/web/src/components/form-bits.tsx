@@ -1,12 +1,23 @@
-import type { ReactNode, SelectHTMLAttributes } from 'react';
+import { cloneElement, isValidElement, useId, type ReactNode, type SelectHTMLAttributes } from 'react';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 
+/**
+ * Label + input. The label is always linked to its input (screen readers, and clicking the label focuses the box):
+ * if no htmlFor is given, an id is made and put on the single child input.
+ */
 export function Field({ label, htmlFor, hint, children }: { label: string; htmlFor?: string; hint?: string; children: ReactNode }) {
+  const auto = useId();
+  let id = htmlFor;
+  let child = children;
+  if (!id && isValidElement<{ id?: string }>(children)) {
+    id = children.props.id ?? auto;
+    child = cloneElement(children, { id });
+  }
   return (
     <div className="grid gap-1.5">
-      <Label htmlFor={htmlFor}>{label}</Label>
-      {children}
+      <Label htmlFor={id}>{label}</Label>
+      {child}
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   );

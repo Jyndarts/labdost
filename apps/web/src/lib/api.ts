@@ -60,6 +60,12 @@ const MESSAGES: Record<string, string> = {
   CANNOT_CHANGE_OWN_ROLE: 'You can’t change your own role.',
   ALREADY_ENABLED: '2-step login is already on.',
   INVALID_PACKS: 'Choose between 1 and 100 packs.',
+  ALREADY_REVIEWED: 'This payment was already checked.',
+  NOT_PENDING: 'This payment was already checked.',
+  NO_ACTIVE_TERM: 'This lab has no active plan to extend. Give it a plan first.',
+  INVALID_DAYS: 'Days must be between 1 and 90.',
+  INVALID_AMOUNT: 'Enter a whole number above 0.',
+  REASON_REQUIRED: 'Write a reason (it goes into the lab’s history log).',
   UNKNOWN_BRANCH: 'One of the chosen centers no longer exists. Refresh the page.',
   UNKNOWN_ROLE: 'That role no longer exists. Refresh the page.',
 };

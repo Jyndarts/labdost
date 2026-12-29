@@ -35,7 +35,7 @@ export async function setup(): Promise<World> {
   await adminDb.insert(platformAdmins).values({
     email: 'boss@labdost.test', name: 'Boss', passwordHash: await hashPassword('super-secret-pass'), totpSecret: secret,
   });
-  const res = await request(admin.getHttpServer()).post('/admin/auth/login').set('x-labdost', '1')
+  const res = await request(admin.getHttpServer()).post('/api/admin/auth/login').set('x-labdost', '1')
     .send({ email: 'boss@labdost.test', password: 'super-secret-pass', code: currentTotp(secret) }).expect(200);
   return { lab, admin, appDb, adminDb, appPool, adminPool, ownerPool, adminCookie: cookieOf(res) };
 }
@@ -73,7 +73,7 @@ export function adminReq(w: World) {
 }
 
 export async function createPlan(w: World, over: Record<string, unknown> = {}) {
-  const res = await adminReq(w).post('/admin/plans').send({
+  const res = await adminReq(w).post('/api/admin/plans').send({
     name: 'Starter', monthlyPricePaisa: 150000, invoicesPerMonth: 350, branchLimit: 2, userLimit: 5,
     topupPricePaisa: 500, ...over,
   }).expect(201);
@@ -87,7 +87,7 @@ export async function signupLab(w: World, slug: string) {
     ownerEmail: `owner@${slug}.test`, password: 'owner-password-1',
   }).expect(201);
   const login = await labReq(w, slug).post('/auth/login').send({ email: `owner@${slug}.test`, password: 'owner-password-1' }).expect(200);
-  const labs = await adminReq(w).get('/admin/tenants').expect(200);
+  const labs = await adminReq(w).get('/api/admin/tenants').expect(200);
   const tenantId = (labs.body as { id: string; slug: string }[]).find((l) => l.slug === slug)!.id;
   return { tenantId, cookie: cookieOf(login) };
 }
