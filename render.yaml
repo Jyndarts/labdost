@@ -1,0 +1,31 @@
+# Render blueprint for the FREE demo/trial site (sample data only).
+# One web service serves the screens AND /api from the same address.
+# Production later moves to DigitalOcean (docs/03-architecture.md §6).
+services:
+  - type: web
+    name: labdost-demo
+    runtime: node
+    plan: free
+    region: singapore            # keep in the SAME region as the Neon database
+    branch: main
+    buildCommand: npm ci --include=dev && npm run build -w apps/web && npm run build -w apps/api
+    startCommand: node apps/api/dist/main.js
+    healthCheckPath: /api/public/config
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: NPM_CONFIG_CACHE       # the repo's .npmrc points the cache at D:\ on the dev PC; ignore that here
+        value: /opt/render/.cache/npm
+      - key: LAB_FROM               # demo: lab comes from the path /l/<lab>, not a subdomain
+        value: header
+      - key: DEMO_MODE              # shows the "sample data only" banner
+        value: "true"
+      - key: WEB_DIST
+        value: apps/web/dist
+      - key: BASE_DOMAIN
+        value: labdost.online
+      - key: APP_DATABASE_URL       # Neon, labdost_app login, POOLED address. Paste in Render's dashboard.
+        sync: false

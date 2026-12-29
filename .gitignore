@@ -1,0 +1,10 @@
+.session/
+research/raw/
+__pycache__/
+node_modules/
+dist/
+.env
+*.log
+.pgdata/
+.env.*
+!.env.example
